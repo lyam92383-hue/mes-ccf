@@ -10,7 +10,7 @@ const ic=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`, mel
 const cid=u=>{let h=5381;for(const c of u)h=(h*33^c.charCodeAt(0))>>>0;return'l'+h.toString(36)}, web=u=>/^https?:\/\//.test(u)?esc(u):'#';
 
 // ───────── contenu
-const MOT={'ccf-py1':'x = 5','ccf-py2':'if','ccf-py3':'for','ccf-py4':'[ ]','ccf-py5':'{ }','ccf-py6':'test','ccf-pyb':'/20','ccf-html1':'<h1>','ccf-html2':'<form>','ccf-html3':'css','ccf-html4':'RGPD','ccf-htmlb':'/20','ccf-net1':'OSI','ccf-net2':'/24','ccf-net3':'VLAN','ccf-net4':'DNS','ccf-net5':'SSH','ccf-net6':'RJ45','ccf-net7':'log','ccf-netb':'/20','ccf-elec1':'U=RI','ccf-elec2':'4,7k','ccf-elec3':'PCB','ccf-elec4':'370°','ccf-elec5':'V/div','ccf-elec6':'0110','ccf-elecb':'/20',elec:'Ω',py:'>>>',html:'</>',net:'IP'};
+const MOT={'ccf-py1':'x = 5','ccf-py2':'if','ccf-py3':'for','ccf-py4':'[ ]','ccf-py5':'{ }','ccf-py6':'test','ccf-py7':'plt','ccf-pyb':'/20','ccf-html1':'<h1>','ccf-html2':'<form>','ccf-html3':'css','ccf-html4':'RGPD','ccf-htmlb':'/20','ccf-net1':'OSI','ccf-net2':'/24','ccf-net3':'VLAN','ccf-net4':'DNS','ccf-net5':'SSH','ccf-net6':'RJ45','ccf-net7':'log','ccf-net8':'Gio','ccf-netb':'/20','ccf-elec1':'U=RI','ccf-elec2':'4,7k','ccf-elec3':'PCB','ccf-elec4':'370°','ccf-elec5':'V/div','ccf-elec6':'0110','ccf-elec7':'9 V','ccf-elec8':'± 5 %','ccf-elecb':'/20',elec:'Ω',py:'>>>',html:'</>',net:'IP'};
 const MAT=CCF.map(m=>({...m,h:{py:'python',html:'html',net:'reseau',elec:'electronique'}[m.i],s:[...m.f.map((f,i)=>({...f,m:m.i,no:i+1})),{...m.blanc,m:m.i,b:1}]}));
 const mat=i=>MAT.find(m=>m.i===i), SEA=MAT.flatMap(m=>m.s), sean=id=>SEA.find(s=>s.id===id), EXO=SEA.flatMap(s=>[...(s.exos||[]).map(x=>({...x,m:s.m,s:s.id,b:s.b})),...(PLUS[s.id]||[]).map(x=>({...x,m:s.m,s:s.id,pl:1}))]);
 const LNG=['','Facile','Moyen','Difficile'], quatre=x=>['net','elec'].includes(x.m); // réponses rédigées : réseau et électronique
@@ -70,7 +70,7 @@ function plan(){ // la liste du jour ne se remplit pas à nouveau quand une séa
   return Object.entries(p).map(([k,l])=>[k,l.filter(s=>!fini(s))]).filter(x=>x[1].length).sort(([x],[y])=>x<y?-1:1); }
 const REV=[1,3,7,16,30], arevoir=()=>SEA.filter(s=>!s.b&&sea(s.id).rev&&sea(s.id).rev<=aujourd());
 const dem=k=>{const n=ecart(aujourd(),k);return n===0?'Aujourd’hui':n===1?'Demain':maj(fmt(k))};
-const lieu=s=>s.b?'CCF blanc':`Séance ${s.no} sur ${mat(s.m).f.length}`;
+const lieu=s=>s.b?'CCF blanc':s.cl?'Vu en classe':`Séance ${s.no} sur ${mat(s.m).f.length}`;
 
 // ───────── état d'écran
 const ui={code:{},ent:{},out:{},rep:{},ch:{},or:{},ouv:{},ex:{m:'',n:'',f:0},bib:{q:'',m:'ccf',l:'fr',t:'',n:40},vid:{m:'',q:'',l:0,g:0},q:'',ip:null};
@@ -162,11 +162,23 @@ function css(d){ const s=new CSSStyleSheet(); s.replaceSync([...d.querySelectorA
   return(sel,prop,media)=>{const l=[],lire=(rs,m)=>{for(const r of rs){if(r instanceof CSSMediaRule)lire(r.cssRules,true);else if(r.selectorText&&m===!!media)l.push(r)}};lire(s.cssRules,false);
     const els=[...d.querySelectorAll(sel)]; for(const r of l.reverse()){const v=r.style.getPropertyValue(prop);if(v&&(els.length?els.some(e=>e.matches(r.selectorText)):r.selectorText===sel))return v}return''} }
 function criteres(x,c){ const d=new DOMParser().parseFromString(c,'text/html'); let st=()=>'';try{st=css(d)}catch{} return x.v.map(([t,f])=>{let ok=false;try{ok=!!f(d,c,st)}catch{}return[t,ok]}) }
+// courbe tracée avec matplotlib, dessinée en SVG
+const COG={r:'#d8232a',g:'#1d9a48',b:'#2a5bff',c:'#0b8f9c',m:'#a93bbd',y:'#a87f00',k:'#0c1030',w:'#c9cfe6',red:'#d8232a',green:'#1d9a48',blue:'#2a5bff',black:'#0c1030',orange:'#d97400',purple:'#7a3fd0'}, COC=['#2a5bff','#d97400','#1d9a48','#d8232a','#7a3fd0'];
+function graphe(f){ const W=460,H=320,g=56,d=14,h=f.t?34:14,b=f.x?52:36,X=[],Y=[],bar=f.b[0]; f.s.forEach(s=>{X.push(...s[0]);Y.push(...s[1])});
+  f.q.forEach(q=>{X.push(q[0]);Y.push(q[1]);if(q[4]){X.push(q[0]+q[2]/q[4]);Y.push(q[1]+q[3]/q[4])}}); f.b.forEach(z=>{Y.push(0,...z[1]);X.push(-.6,z[0].length-.4)});
+  const bo=l=>{let a=Math.min(...l),z=Math.max(...l);if(!l.length)return[0,1];if(a===z){a-=1;z+=1}const m=(z-a)*.06;return[a-m,z+m]},ax=f.ax||[],[x0,x1]=ax[0]!=null&&ax[0]!==ax[1]?ax:bo(X),[y0,y1]=ax[2]!=null&&ax[2]!==ax[3]?ax.slice(2):bo(Y);
+  const px=x=>g+(x-x0)/(x1-x0)*(W-g-d), py=y=>H-b-(y-y0)/(y1-y0)*(H-h-b), F=n=>n.toFixed(1), gr=(a,z)=>{const p=Math.abs(z-a)/5,e=10**Math.floor(Math.log10(p)),s=[1,2,2.5,5,10].find(k=>k*e>=p)*e,l=[];for(let v=Math.ceil(Math.min(a,z)/s)*s;v<=Math.max(a,z)+s*1e-6&&l.length<14;v+=s)l.push(Math.abs(v)<s*1e-6?0:+v.toPrecision(8));return l}, co=(c,i)=>COG[c]||(/^#[0-9a-f]{3,8}$/i.test(c)?c:COC[i%5]);
+  const mk=(m,x,y,c)=>m==='+'?`<path d="M${F(x-5)} ${F(y)}h10M${F(x)} ${F(y-5)}v10" stroke="${c}" stroke-width="2"/>`:m==='x'?`<path d="M${F(x-4)} ${F(y-4)}l8 8M${F(x+4)} ${F(y-4)}l-8 8" stroke="${c}" stroke-width="2"/>`:`<circle cx="${F(x)}" cy="${F(y)}" r="${m==='.'||m===','?2.6:4.4}" fill="${c}"/>`;
+  const id='gr'+Math.random().toString(36).slice(2,8);
+  return`<svg class="gra" viewBox="0 0 ${W} ${H}" role="img" aria-label="Graphique${f.t?' : '+esc(f.t):''}"><defs><clipPath id="${id}"><rect x="${g}" y="${h}" width="${W-g-d}" height="${H-h-b}"/></clipPath></defs>${(bar?[]:gr(x0,x1)).map(v=>`<path class="q" d="M${F(px(v))} ${h}V${H-b}"/><text x="${F(px(v))}" y="${H-b+18}" text-anchor="middle">${dec(v)}</text>`).join('')}${gr(y0,y1).map(v=>`<path class="q" d="M${g} ${F(py(v))}H${W-d}"/><text x="${g-8}" y="${F(py(v)+4)}" text-anchor="end">${dec(v)}</text>`).join('')}<path class="ax" d="M${g} ${h}V${H-b}H${W-d}"/>
+  <g clip-path="url(#${id})" fill="none" stroke-linejoin="round" stroke-linecap="round">${f.b.map((z,i)=>z[1].map((v,k)=>`<rect x="${F(px(k-.38))}" y="${F(py(Math.max(v,0)))}" width="${F(px(.76)-px(0))}" height="${F(Math.abs(py(v)-py(0)))}" rx="4" fill="${co(z[2],i)}"/>`).join('')).join('')}${f.s.map((s,i)=>{const c=co(s[2],i),p=s[0].map((x,k)=>[px(x),py(s[1][k])]);return(s[4]?`<path d="M${p.map(q=>F(q[0])+' '+F(q[1])).join('L')}" stroke="${c}" stroke-width="2.2" ${s[4]==='--'?'stroke-dasharray="8 6"':s[4]===':'?'stroke-dasharray="1 6"':s[4]==='-.'?'stroke-dasharray="9 5 1 5"':''}/>`:'')+(s[3]?p.map(q=>mk(s[3],...q,c)).join(''):'')}).join('')}${f.q.map(q=>{const mx=Math.max(...f.q.map(z=>Math.hypot(z[2],z[3])))||1,e=q[4]||mx/((y1-y0)*.16),a=px(q[0]),o=py(q[1]),u=px(q[0]+q[2]/e),v=py(q[1]+q[3]/e),t=Math.atan2(v-o,u-a),c=q[5]?co(q[5],0):'#0c1030';return`<path d="M${F(a)} ${F(o)}L${F(u)} ${F(v)}M${F(u-9*Math.cos(t-.45))} ${F(v-9*Math.sin(t-.45))}L${F(u)} ${F(v)}L${F(u-9*Math.cos(t+.45))} ${F(v-9*Math.sin(t+.45))}" stroke="${c}" stroke-width="2.2"/>`}).join('')}</g>
+  ${bar?bar[0].map((t,k)=>`<text x="${F(px(k))}" y="${H-b+18}" text-anchor="middle">${esc(t.slice(0,12))}</text>`).join(''):''}${f.t?`<text class="ti" x="${(g+W-d)/2}" y="20" text-anchor="middle">${esc(f.t)}</text>`:''}${f.x?`<text x="${(g+W-d)/2}" y="${H-10}" text-anchor="middle">${esc(f.x)}</text>`:''}${f.y?`<text transform="translate(14 ${(h+H-b)/2}) rotate(-90)" text-anchor="middle">${esc(f.y)}</text>`:''}</svg>${f.l&&f.s.some(s=>s[5])?`<p class="s leg3">${f.s.map((s,i)=>s[5]?`<span><i style="background:${co(s[2],i)}"></i>${esc(s[5])}</span>`:'').join('')}</p>`:''}`; }
+const graphes=l=>(l||[]).map(f=>{try{return`<div class="gr3">${graphe(f)}</div>`}catch{return''}}).join('');
 async function noter(x,c){ // {ok, part de 0 à 1, html}
   if(genre(x)==='html'){const l=criteres(x,c),n=l.filter(y=>y[1]).length;return{ok:n===l.length,p:n/l.length,h:resu(l)}}
   const d=await python({code:c,essais:x.essais,fonctions:x.fonctions,fichiers:x.fichiers}); if(d.panne)return{ok:false,p:0,h:PANNE,panne:1}; if(d.boucle)return{ok:false,p:0,h:BOUCLE};
   const n=(x.essais?.length||0)+(x.fonctions?.length||0), g=d.tests.filter(t=>t.ok).length;
-  return{ok:!d.err&&g===n,p:d.err?0:g/n,h:(d.err?`<p class="note r">${dire(d.err)}</p>`:'')+resu(d.tests.map(t=>[t.t,t.ok,t.ok?'':t.err?`<br><small>${dire(t.err)}</small>`:`<br><small>Attendu : <code>${esc(t.att)}</code><br>Obtenu : <code>${esc(t.vu||'rien')}</code></small>`]))};
+  return{ok:!d.err&&g===n,p:d.err?0:g/n,h:graphes(d.figs)+(d.err?`<p class="note r">${dire(d.err)}</p>`:'')+resu(d.tests.map(t=>[t.t,t.ok,t.ok?'':t.err?`<br><small>${dire(t.err)}</small>`:`<br><small>Attendu : <code>${esc(t.att)}</code><br>Obtenu : <code>${esc(t.vu||'rien')}</code></small>`]))};
 }
 
 // ───────── Claude
@@ -266,6 +278,7 @@ V.accueil=()=>{
   <div class="sts" style="--o:2">${stat('un','fiche','Séances finies',fs,'/'+SEA.length,sem?`${ic('hausse')}<strong>+${sem}</strong> cette semaine`:fs?`${SEA.length-fs} encore à faire`:'La première prend 45 min',miniAire(jours(14,k=>faites(k))))}${stat('','crayon','Exercices réussis',nok,'/'+nx.length,`${nx.length-nok} encore à faire`,miniBarres())}${stat('am','feu','Jours d’affilée',r,'',r&&r>=rc?'Ton meilleur score':rc?`Record : ${pl(rc,'jour')}`:'Révise aujourd’hui pour lancer la série',miniOnde())}</div>
   <div class="duoc" style="--o:4">${rythme()}${jauge()}</div><div style="--o:5">${sect('CCF blancs','epreuves','Les épreuves')}<div class="ccfb">${MAT.map(m=>{const b=m.blanc,x=bl(b.id);return`<a class="w cb" href="#${b.id}" data-m="${m.i}">${app('chrono','',1)}<div><h3>${m.n}</h3><small>${x.note!=null?'Dernière note':x.deb?'En cours':'60 min'}</small></div><b>${x.note!=null?dec(x.note):'—'}<i>/20</i></b></a>`}).join('')}</div></div></div>
   <div class="col">${moniteur()}<section class="w" style="--o:3"><div class="ch"><h2>À faire</h2><a class="b t" style="min-height:44px;padding:0 16px;font-size:14.500px" href="#programme">Programme</a></div>${l.length?l.slice(0,5).map(([x,k])=>tache(x,k)).join(''):'<p class="s">Tout est fini. Refais un CCF blanc pour garder le niveau.</p>'}</section></div></div>`+
+  sect('Vu en classe','classe','Tes documents')+`<div class="seas">${SEA.filter(s=>s.cl).map(carteS).join('')}</div>`+
   sect('Tes matières','matieres')+`<div class="deps">${MAT.map(carteM).join('')}</div>`+
   sect('S’entraîner','labo','Le labo')+LAB.grilleOutils(LAB.OUTILS)+
   sect('À regarder','videos')+rail(vids);
@@ -285,6 +298,7 @@ const VM=m=>()=>{ const c=COURS.filter(x=>x[0]===m.i), d=E.dates?.[m.i], fr=VIDE
   <div class="col" style="padding-top:clamp(0px,calc((100vw - 999px)*99),90px)">${donut(m)}<div class="w l">${[...ou,['exercices','crayon','Exercices',`${exM(m)} exercices corrigés`]].map(([h,i,t,s])=>`<a href="#${h}" ${h==='exercices'?`data-a="exmat" data-x="${m.i}"`:''}>${app(i,'',1)}<span class="c"><div><h3>${t}</h3><small>${s}</small></div>${ic('suite')}</span></a>`).join('')}</div><div>${c.length?sect('Cours et livres')+liste(c.map(x=>ligneR(x[0],x[1],x[2],x[3],x[4],x[5]))):''}<div class="bs"><button class="b t" data-a="biblio" data-x="${m.i}">${ic('biblio')}Chercher dans la bibliothèque</button></div></div></div></div>`+
   (gen.length?sect(m.i==='net'?'Pour aller plus loin':'Cours complets en vidéo')+rail(gen):'')+m.s.filter(s=>!s.b).map(s=>{const l=fr.filter(v=>v[1]===s.id);return l.length?sect(T(s.titre))+rail(l):''}).join('')+(en.length?sect('En anglais')+rail(en):''); };
 MAT.forEach(m=>V[m.h]=VM(m));
+V.classe=()=>retour('accueil')+tete('Vu *en classe*','Tes cours, TD et TP, transformés en séances avec exercices et corrigés.')+liste(SEA.filter(s=>s.cl).map(s=>ligne(s,s.cl)));
 V.matieres=()=>tete('Tes matières *en un coup d’œil*',`${pl(MAT.length,'matière')}, ${SEA.length} séances, ${pl(EXO.filter(x=>!x.b).length,'exercice')}`)+`<div class="deps pile">${MAT.map(carteM).join('')}</div>`;
 
 // une séance
@@ -292,7 +306,7 @@ const ONG=[['fiche','Fiche'],['cartes','Cartes'],['quiz','Quiz'],['exos','Exerci
 const ligneX=x=>`<button data-a="ouvexo" data-x="${x.id}" data-m="${x.m}">${app(x.m,'',1)}<span class="c"><div><h3>${T(x.t)}</h3><small>${LNG[x.niv]||T(sean(x.s).titre)}</small></div>${exo1(x.id).ok?`<span class="badge o">${ic('ok')}Réussi</span>`:''}${ic(ui.ouv[x.id]?'bas':'suite')}</span></button>`;
 const enPlus=s=>{const l=EXO.filter(x=>x.s===s.id&&x.pl);let h='',g=[];const ferme=()=>{if(g.length)h+=liste(g);g=[]};
   for(const x of l)if(ui.ouv[x.id]){ferme();h+=`<div class="ouvert">${exo(x)}<button class="lien" data-a="ouvexo" data-x="${x.id}">Replier</button></div>`}else g.push(ligneX(x)); ferme(); return h?sect('Pour t’entraîner encore')+h:''};
-function seance(s){ const x=sea(s.id),o=ui.ong?.[0]===s.id?ui.ong[1]:'fiche',vs=VIDEOS.filter(v=>v[1]===s.id),m=mat(s.m),i=m.s.findIndex(y=>y.id===s.id),sv=m.s[i+1],fg=Dessin.fig(s.id);
+function seance(s){ const x=sea(s.id),o=ui.ong?.[0]===s.id?ui.ong[1]:'fiche',vs=VIDEOS.filter(v=>v[1]===s.id||[].concat(s.vd||[]).some(k=>k===v[1]||k===v[5])),m=mat(s.m),i=m.s.findIndex(y=>y.id===s.id),sv=m.s[i+1],fg=Dessin.fig(s.id);
   const C={fiche:()=>`<div class="duo"><div><section class="w"><h2>L’essentiel</h2><ul class="pts">${s.points.map(p=>`<li>${T(p)}</li>`).join('')}</ul></section><section class="w"><h2>Méthode</h2><ol class="pts etp">${s.methode.map(p=>`<li>${T(p)}</li>`).join('')}</ol></section><section class="w"><h2>Pièges</h2><ul class="pts pg">${s.pieges.map(p=>`<li>${T(p)}</li>`).join('')}</ul></section></div>
    <div>${fg.length?`<section class="w">${fg.map(([t,g])=>`<figure><figcaption>${T(t)}</figcaption>${g}</figure>`).join('')}</section>`:''}<section class="w"><h2>Exemples</h2>${s.codes.map(([t,c,e])=>`<h3>${T(t)}</h3>${blocS(c,s)}<p>${T(e)}</p>`).join('')}</section><section class="w"><h2>Vocabulaire</h2><dl>${s.definitions.map(d=>`<div><dt>${T(d.t)}</dt><dd>${T(d.d)}</dd></div>`).join('')}</dl></section>
    ${ia.f?`<section class="w"><h2>Une question sur la fiche ?</h2><form data-f="question"><input id="question" name="q" maxlength="400" autocomplete="off" placeholder="Explique-moi autrement…" aria-label="Ta question"><div class="bs"><button class="b">${ic('claude')}Demander à Claude</button></div></form><div id="o-question">${ui.out['q'+s.id]||''}</div></section>`:''}</div></div><div class="bs"><button class="b" data-a="lu">${x.lu?'Passer aux cartes':'J’ai lu, passer aux cartes'}</button></div>`,
@@ -344,7 +358,7 @@ function rlist(){ const w=nrm(ui.q).split(' ').filter(Boolean); if(!w.length)ret
 
 // ───────── rendu : rail à gauche sur ordinateur, barre en bas sur téléphone
 const NAV=[['accueil','accueil','Accueil',''],['matieres','carre','Matières','t'],['python','py','Python','o'],['html','html','HTML','o'],['reseau','net','Réseau','o'],['electronique','elec','Électronique','o'],0,['labo','labo','Labo',''],['exercices','crayon','Exercices','o'],['cartes','cartes','Cartes','o'],['programme','cal','Programme','o'],['epreuves','epreuve','Épreuves','o opt'],['videos','video','Vidéos',''],['bibliotheque','biblio','Bibliothèque','o opt'],['recherche','loupe','Chercher','bas']];
-const TEL={python:'matieres',html:'matieres',reseau:'matieres',electronique:'matieres',exercices:'labo',epreuves:'labo',cartes:'accueil',programme:'accueil',bibliotheque:'videos'}, etroit=matchMedia('(max-width:999px)');
+const TEL={python:'matieres',html:'matieres',reseau:'matieres',electronique:'matieres',exercices:'labo',epreuves:'labo',cartes:'accueil',programme:'accueil',bibliotheque:'videos',classe:'accueil'}, etroit=matchMedia('(max-width:999px)');
 let act='accueil', t0=-1e9, tf0;
 function cadre(){
   $('#nav').innerHTML=`<i class="lune"></i><a class="logo" href="#accueil" aria-label="Mes CCF, accueil">${ic('logo')}</a>`+NAV.map(n=>n?`<a class="${n[3]}" href="#${n[0]}" data-n="${n[0]}" aria-label="${n[2]}">${ic(n[1])}<span>${n[2]}</span></a>`:'<i class="sep"></i>').join('');
@@ -404,7 +418,7 @@ const A={
   qsuiv(){const z=ui.qz,s=sean(vue());z.i++;z.r=null;if(z.i>=s.qcm.length)maj1(s.id,y=>{y.qz=1;y.qn=Math.max(y.qn||0,z.su)});rendre()},
   requiz(){ui.qz=null;rendre()},
   async exec(id,el){const x=trouve(id),b=$('#c-'+id).dataset.b;el.disabled=true;sortie(id,`<p class="note b pyc">${pyp?'Exécution…':'Chargement de Python…'}</p>`);const d=await python({code:lireCode(x,b),entrees:(($('#ent-'+id)?.hidden?'':$('#e-'+id)?.value)||'').split('\n').filter((l,i,a)=>l||i<a.length-1),fichiers:x.fichiers});el.disabled=false;
-    sortie(id,d.panne?PANNE:d.boucle?BOUCLE:(d.sortie||!d.err?`<div class="sort">${esc(d.sortie||'Le programme n’affiche rien.')}</div>`:'')+(d.err?`<p class="note r">${dire(d.err)}</p>`:''))},
+    sortie(id,d.panne?PANNE:d.boucle?BOUCLE:graphes(d.figs)+(d.sortie||!d.err&&!d.figs?.length?`<div class="sort">${esc(d.sortie||'Le programme n’affiche rien.')}</div>`:'')+(d.err?`<p class="note r">${dire(d.err)}</p>`:''))},
   async verif(id,el){const x=trouve(id),c=lireCode(x);el.disabled=true;if(genre(x)==='py'&&!pyp)sortie(id,'<p class="note b pyc">Chargement de Python…</p>');const r=await noter(x,c);el.disabled=false;ui.out[id]=(r.ok?'<p class="note v"><b>Réussi.</b></p>':'')+r.h;
     if(r.ok&&!exo1(id).ok){modif(e=>{e.ex??={};e.ex[id]={...e.ex[id],ok:1,c}});maj1(x.s,()=>{});toast('Exercice réussi')}else modif(e=>{e.ex??={};e.ex[id]={...e.ex[id],c}});rendre()},
   vsol(id){ui.rep['v'+id]=!ui.rep['v'+id];rendre();if(ui.rep['v'+id])$('#vs-'+id)?.play?.()?.catch?.(()=>{})},

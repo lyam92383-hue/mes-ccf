@@ -50,7 +50,7 @@ const PANNES=[
 const FICHES={
  'salle-baie':{m:'net',t:'Monter une *baie*',n:'Baie réseau',s:'Place le matériel, puis brasse les cordons',i:'epreuve',sea:['ccf-net6'],mot:'18U'},
  'salle-info':{m:'net',t:'Dépanner la *salle*',n:'Salle informatique',s:'Six postes, un ticket, une panne à trouver',i:'net',sea:['ccf-net5','ccf-net7'],mot:'B12'},
- 'salle-platine':{m:'elec',t:'La platine *d’essai*',n:'Platine d’essai',s:'Pose les composants, mesure, allume la LED',i:'elec',sea:['ccf-elec1','ccf-elec2','ccf-elec5'],mot:'5 V'},
+ 'salle-platine':{m:'elec',t:'La platine *d’essai*',n:'Platine d’essai',s:'Pose les composants, mesure, allume la LED',i:'elec',sea:['ccf-elec7','ccf-elec1','ccf-elec2','ccf-elec5'],mot:'5 V'},
  'salle-carte':{m:'elec',t:'La carte *en panne*',n:'Carte à dépanner',s:'Mesure, trouve la pièce, répare',i:'puce',sea:['ccf-elec3','ccf-elec4','ccf-elec5'],mot:'TP3'}};
 return{trou,noeud,VF,circuit,PTS,PIECES,GESTES,DEFAUTS,MAT3,NU,REGLES,BONNE,COULS,BRASS,LAN,reseau,PANNES,FICHES};
 })();
