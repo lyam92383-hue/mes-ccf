@@ -1,0 +1,5 @@
+Python 3.14 pour navigateur : Pyodide 314.0.8, licence MPL 2.0, sources sur https://github.com/pyodide/pyodide
+pyodide.js, pyodide.asm.js et pyodide.asm.wasm viennent de cette version, sans changement du code. Les deux premiers s'appellent .mjs à l'origine.
+modules.json : une partie de la bibliothèque standard de Python, licence PSF, https://docs.python.org/3/license.html
+Les modules utiles au démarrage sont précompilés, les autres sont en source, sans commentaires.
+lib/micropython.* : MicroPython, licence MIT, utilisé en secours.

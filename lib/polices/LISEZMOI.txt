@@ -1,0 +1,3 @@
+Inter (Rasmus Andersson) et Instrument Serif (Instrument), polices libres sous licence SIL Open Font License 1.1.
+Fichiers réduits aux caractères utiles au français.
+Licence : https://openfontlicense.org
